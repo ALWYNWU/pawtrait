@@ -8,6 +8,7 @@ import {
 } from '../data/showcase'
 import Lightbox, { type LightboxImage } from './Lightbox'
 import Zoomable from './Zoomable'
+import PouchDesigner from './PouchDesigner'
 
 const STEPS = [
   {
@@ -57,6 +58,10 @@ export default function PatchBar() {
             </li>
           ))}
         </ol>
+
+        <div className="mt-12">
+          <PouchDesigner />
+        </div>
 
         {/* mosaic: squares set the row height; tall/big items stretch to fill their spans */}
         <div className="mt-12 grid grid-flow-dense grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
