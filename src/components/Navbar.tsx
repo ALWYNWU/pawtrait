@@ -2,10 +2,10 @@ import { useState } from 'react'
 import PawIcon from './PawIcon'
 
 const LINKS = [
+  { href: '#patch-bar', label: 'Patch Bar' },
   { href: '#gallery', label: 'Gallery' },
   { href: '#how-it-works', label: 'How It Works' },
   { href: '#pricing', label: 'Pricing' },
-  { href: '#paw-reels', label: 'Paw Reels' },
 ]
 
 export default function Navbar() {

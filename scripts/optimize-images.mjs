@@ -35,6 +35,17 @@ const manifest = [
   { src: 'refrige magnet_3 (2).jpg', out: 'magnet-pet3-watercolor.webp', size: 1000 },
   { src: 'refrige magnet_4.jpg', out: 'magnet-pet2-3d.webp', size: 1000 },
   { src: 'refrige magnet_warehouse.jpg', out: 'magnet-pet4-3d.webp', size: 1000 },
+
+  // Patch Bar (iron-on patch DIY line)
+  { src: 'patch-strap-cat.jpg', out: 'patch-strap-cat.webp', size: 1100 },
+  { src: 'patch-straps-colorful.jpg', out: 'patch-straps-colorful.webp', size: 1100 },
+  { src: 'patch-bandanas.jpg', out: 'patch-bandanas.webp', size: 1100 },
+  { src: 'patch-pouches.jpg', out: 'patch-pouches.webp', size: 1100 },
+  { src: 'patch-set-outdoors.jpg', out: 'patch-set-outdoors.webp', size: 1100 },
+  { src: 'patch-set-black-cats.jpg', out: 'patch-set-black-cats.webp', size: 1100 },
+  { src: 'patch-set-dachshunds.jpg', out: 'patch-set-dachshunds.webp', size: 1100 },
+  { src: 'patch-set-halloween.jpg', out: 'patch-set-halloween.webp', size: 1100 },
+  { src: 'patch-set-ghosts.jpg', out: 'patch-set-ghosts.webp', size: 1100 },
 ]
 
 await mkdir(OUT, { recursive: true })

@@ -11,7 +11,7 @@ export default function Footer() {
             Pawtrait
           </p>
           <p className="mt-1 text-sm font-semibold text-coffee-light">
-            Custom pet fridge magnets · Made with ❤️ in Calgary, AB
+            Custom pet magnets · The Patch Bar · Made with ❤️ in Calgary, AB
           </p>
         </div>
         <div className="text-sm font-semibold text-coffee-light">
