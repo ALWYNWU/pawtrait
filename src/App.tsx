@@ -12,8 +12,8 @@ export default function App() {
     <>
       <Navbar />
       <main>
-        <Hero />
         <PatchBar />
+        <Hero />
         <Gallery />
         <HowItWorks />
         <Pricing />

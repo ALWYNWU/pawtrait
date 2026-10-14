@@ -2,7 +2,7 @@ import PawIcon from './PawIcon'
 
 export default function Hero() {
   return (
-    <section id="top" className="relative overflow-hidden">
+    <section id="magnets" className="relative scroll-mt-20 overflow-hidden">
       {/* soft background blobs */}
       <div aria-hidden className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-apricot-light blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute top-40 -right-32 h-96 w-96 rounded-full bg-sage-light blur-3xl" />
@@ -13,10 +13,10 @@ export default function Hero() {
             <PawIcon className="h-4 w-4 text-sage" />
             Handmade in Calgary, AB
           </p>
-          <h1 className="mt-5 font-display text-4xl leading-tight font-semibold sm:text-5xl lg:text-6xl">
+          <h2 className="mt-5 font-display text-4xl leading-tight font-semibold sm:text-5xl lg:text-6xl">
             Your pet, turned into
             <span className="text-terracotta"> adorable art</span>
-          </h1>
+          </h2>
           <p className="mx-auto mt-5 max-w-xl text-lg font-semibold text-coffee-light lg:mx-0">
             Send us a photo of your furry friend and we&apos;ll transform it into a custom
             illustrated fridge magnet — cartoon, watercolor, or 3D animated style.
@@ -42,13 +42,6 @@ export default function Hero() {
             <li className="flex items-center gap-1.5">✓ Free pickup in Calgary</li>
             <li className="flex items-center gap-1.5">✓ Delivery on $30+ orders</li>
           </ul>
-
-          <a
-            href="#patch-bar"
-            className="mt-7 inline-flex items-center gap-2 rounded-full border-2 border-sage/40 bg-sage-light px-4 py-2 text-sm font-bold text-coffee transition-colors hover:border-sage hover:bg-sage hover:text-white"
-          >
-            <span aria-hidden>✨</span> New: The Patch Bar — DIY iron-on patches at local markets →
-          </a>
         </div>
 
         <div className="relative mx-auto w-full max-w-lg">

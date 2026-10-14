@@ -38,7 +38,7 @@ export default function PatchBar() {
           <p className="inline-flex items-center gap-2 rounded-full bg-sage px-4 py-1.5 text-sm font-bold text-white">
             <span aria-hidden>✨</span> New at local markets
           </p>
-          <h2 className="mt-4 font-display text-3xl font-semibold sm:text-4xl">The Patch Bar</h2>
+          <h1 className="mt-4 font-display text-3xl font-semibold sm:text-4xl">The Patch Bar</h1>
           <p className="mt-4 text-lg font-semibold text-coffee-light">
             Iron-on embroidered patches, your way. Pick a blank, pick your patches, and we
             heat-press your one-of-a-kind piece right at the booth — the DIY craze from Seoul,
