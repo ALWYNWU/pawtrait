@@ -106,7 +106,7 @@ export default function PatchBar() {
             </p>
           </div>
 
-          <div className="rounded-3xl bg-coffee p-7 text-cream shadow-lift">
+          <div id="find-us" className="scroll-mt-24 rounded-3xl bg-coffee p-7 text-cream shadow-lift">
             <h3 className="font-display text-2xl font-semibold text-apricot">Find us at a market</h3>
             {MARKETS.length === 0 ? (
               <p className="mt-4 font-semibold text-cream/80">

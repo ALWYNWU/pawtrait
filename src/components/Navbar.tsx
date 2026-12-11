@@ -1,11 +1,10 @@
 import { useState } from 'react'
+import { CONTACT_EMAIL } from '../data/showcase'
 import PawIcon from './PawIcon'
 
 const LINKS = [
   { href: '#patch-bar', label: 'Patch Bar' },
-  { href: '#gallery', label: 'Gallery' },
-  { href: '#how-it-works', label: 'How It Works' },
-  { href: '#pricing', label: 'Pricing' },
+  { href: '#find-us', label: 'Find Us' },
 ]
 
 export default function Navbar() {
@@ -32,10 +31,10 @@ export default function Navbar() {
             </a>
           ))}
           <a
-            href="#order"
+            href={`mailto:${CONTACT_EMAIL}`}
             className="rounded-full bg-terracotta px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-all hover:bg-terracotta-dark hover:shadow-lift"
           >
-            Order Now
+            Email Us
           </a>
         </div>
 
@@ -65,11 +64,11 @@ export default function Navbar() {
             </a>
           ))}
           <a
-            href="#order"
+            href={`mailto:${CONTACT_EMAIL}`}
             onClick={() => setOpen(false)}
             className="mt-4 block rounded-full bg-terracotta px-5 py-3 text-center font-bold text-white"
           >
-            Order Now
+            Email Us
           </a>
         </div>
       )}
