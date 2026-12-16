@@ -206,8 +206,8 @@ export default function PouchDesigner() {
     <div className="grid items-start gap-x-8 gap-y-6 rounded-3xl bg-linen p-5 shadow-soft sm:p-8 lg:grid-cols-[1.1fr_1fr] lg:grid-rows-[auto_1fr]">
       {/* heading first in the DOM so phones read it before the pouch; on desktop it sits top-right */}
       <div className="lg:col-start-2 lg:row-start-1">
-        <h3 className="font-display text-2xl font-semibold">Design your pouch</h3>
-        <p className="mt-1 font-semibold text-coffee-light">Just for fun — at the booth we make it real.</p>
+        <h3 className="font-display text-2xl font-semibold">Design your own item</h3>
+        <p className="mt-1 font-semibold text-coffee-light">Try your design on this sample pouch. Show it to us at the booth.</p>
       </div>
 
       {/* ---------- the pouch ---------- */}
@@ -309,7 +309,7 @@ export default function PouchDesigner() {
           ))}
         </div>
 
-        <div className="mt-3 grid max-h-72 grid-cols-4 gap-2 overflow-y-auto rounded-2xl bg-white/60 p-2.5 sm:grid-cols-5">
+        <div className="mt-3 grid max-h-72 grid-cols-4 gap-2 overflow-y-auto rounded-2xl bg-cream p-2.5 sm:grid-cols-5">
           {tray.map((sticker) => (
             <button
               key={sticker.src}

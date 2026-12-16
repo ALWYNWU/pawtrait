@@ -10,11 +10,17 @@ import path from 'node:path'
 const SRC = 'image'
 const OUT = 'public/showcase'
 
-/** @type {{src: string, out: string, size: number}[]} */
+/** @type {{src: string, out: string, size: number, region?: import('sharp').Region}[]} */
 const manifest = [
-  // Patch Bar (iron-on patch DIY line)
+  // Patches (iron-on patch DIY line)
+  {
+    src: 'market-keychains.png',
+    out: 'market-keychains.webp',
+    size: 480,
+    region: { left: 266, top: 877, width: 452, height: 353 },
+  },
+  { src: 'patch-felt-charm.jpg', out: 'patch-felt-charm.webp', size: 800 },
   { src: 'patch-strap-cat.jpg', out: 'patch-strap-cat.webp', size: 1100 },
-  { src: 'patch-straps-colorful.jpg', out: 'patch-straps-colorful.webp', size: 1100 },
   { src: 'patch-bandanas.jpg', out: 'patch-bandanas.webp', size: 1100 },
   { src: 'patch-pouches.jpg', out: 'patch-pouches.webp', size: 1100 },
   { src: 'patch-set-outdoors.jpg', out: 'patch-set-outdoors.webp', size: 1100 },
@@ -29,8 +35,9 @@ await mkdir(OUT, { recursive: true })
 for (const item of manifest) {
   const input = path.join(SRC, item.src)
   const output = path.join(OUT, item.out)
-  const info = await sharp(input)
-    .rotate() // apply EXIF orientation
+  const photo = sharp(input).rotate()
+  if (item.region) photo.extract(item.region)
+  const info = await photo
     .resize(item.size, item.size, { fit: 'inside', withoutEnlargement: true })
     .webp({ quality: 82 })
     .toFile(output)

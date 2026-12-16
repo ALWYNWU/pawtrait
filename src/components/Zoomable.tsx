@@ -2,7 +2,7 @@ import type { LightboxImage } from './Lightbox'
 
 export type ZoomHandler = (image: LightboxImage) => void
 
-/** Image that opens in the lightbox when clicked. Shared by Gallery and Patch Bar. */
+/** Image that opens in the lightbox when clicked. Used by the patch section. */
 export default function Zoomable({
   image,
   onZoom,

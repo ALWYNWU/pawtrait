@@ -1,28 +1,23 @@
 export const CONTACT_EMAIL = 'pawtraitpet@gmail.com'
+export const INSTAGRAM = 'https://www.instagram.com/pawtrait.yyc/'
+export const HERO_ACCESSORIES = [
+  { src: '/showcase/market-keychains.webp', alt: 'Colourful woven keychain straps at our market booth' },
+  { src: '/showcase/patch-felt-charm.webp', alt: 'Pink felt suitcase charm with an embroidered dinosaur' },
+]
 
-/* ---------- Patch Bar: iron-on embroidered patch DIY line ---------- */
+/* ---------- Patches: iron-on embroidered patch DIY line ---------- */
 
 export interface PatchImage {
   src: string
   alt: string
   caption: string
-  /** desktop mosaic sizing: tall = 1×2, big = 2×2, default = 1×1 */
-  size?: 'tall' | 'big'
 }
 
-/** Order matters: the mosaic packs densely in this sequence. */
-export const PATCH_BAR_IMAGES: PatchImage[] = [
+export const PATCH_IMAGES: PatchImage[] = [
   {
     src: '/showcase/patch-strap-cat.webp',
     alt: 'Cream keychain strap decorated with a black cat and balloon patches',
     caption: 'Keychain strap — black cat & balloons',
-    size: 'tall',
-  },
-  {
-    src: '/showcase/patch-straps-colorful.webp',
-    alt: 'Six colourful keychain straps, each decorated with different patches',
-    caption: 'Keychain straps — pick a colour, pick your patches',
-    size: 'big',
   },
   {
     src: '/showcase/patch-bandanas.webp',
@@ -38,7 +33,6 @@ export const PATCH_BAR_IMAGES: PatchImage[] = [
     src: '/showcase/patch-set-outdoors.webp',
     alt: 'Twenty round embroidered outdoor adventure badges',
     caption: 'Outdoor badge collection',
-    size: 'big',
   },
   {
     src: '/showcase/patch-set-black-cats.webp',
@@ -64,10 +58,11 @@ export const PATCH_BAR_IMAGES: PatchImage[] = [
 
 export const PATCH_BLANKS = [
   'Keychain straps',
+  'Felt charms',
   'Canvas zip pouches',
   'Pet bandanas',
   'Tote bags',
-  'Caps, jackets, jeans — bring your own',
+  'Bring your own cap, jacket or jeans',
 ]
 
 /** Shown under the blanks list when non-empty, e.g. "Patches $2–5 · Blanks $8–15". */
@@ -75,10 +70,18 @@ export const PATCH_PRICING_NOTE = ''
 
 export interface Market {
   name: string
-  date: string
+  start: string
+  end: string
   location: string
-  url?: string
+  poster?: string
 }
 
-/** Upcoming markets. Leave empty to show the "booking now" note. */
-export const MARKETS: Market[] = []
+export const MARKETS: Market[] = [
+  {
+    name: 'Holiday Cheer Market',
+    start: '2026-12-19T11:00',
+    end: '2026-12-19T16:00',
+    location: 'North Hill Centre, Calgary',
+    poster: '/holiday-cheer-2026.jpg',
+  },
+]

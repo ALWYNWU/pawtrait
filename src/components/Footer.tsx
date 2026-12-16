@@ -1,28 +1,15 @@
-import { CONTACT_EMAIL } from '../data/showcase'
-import PawIcon from './PawIcon'
+import { CONTACT_EMAIL, INSTAGRAM } from '../data/showcase'
 
 export default function Footer() {
   return (
-    <footer className="border-t border-coffee/10 bg-cream-dark/60">
-      <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 py-10 text-center sm:px-6 md:flex-row md:justify-between md:text-left">
+    <footer>
+      <div className="wrap">
         <div>
-          <p className="flex items-center justify-center gap-2 font-display text-xl font-semibold md:justify-start">
-            <PawIcon className="h-5 w-5 text-terracotta" />
-            Pawtrait
-          </p>
-          <p className="mt-1 text-sm font-semibold text-coffee-light">
-            DIY craft studio · Made with ❤️ in Calgary, AB
-          </p>
+          <h2>Pawtrait DIY Studio</h2>
+          <p>Calgary, Alberta · © {new Date().getFullYear()} Pawtrait</p>
         </div>
-        <div className="text-sm font-semibold text-coffee-light">
-          <p>
-            Questions or custom requests?{' '}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="font-bold text-terracotta hover:underline">
-              {CONTACT_EMAIL}
-            </a>
-          </p>
-          <p className="mt-1">© {new Date().getFullYear()} Pawtrait · pawtrait.ca</p>
-        </div>
+        <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">Instagram · @pawtrait.yyc ↗</a>
+        <a href={'mailto:' + CONTACT_EMAIL}>{CONTACT_EMAIL}</a>
       </div>
     </footer>
   )
