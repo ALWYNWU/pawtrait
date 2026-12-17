@@ -2,8 +2,8 @@
 
 A DIY craft studio in Calgary. This repo is the website behind [pawtrait.ca](https://pawtrait.ca).
 
-At the Pawtrait booth, customers pick a blank (keychain strap, pouch, tote or pet bandana) and
-embroidered patches. We heat-press the piece at the market booth. The site is static:
+At the Pawtrait booth, customers choose an item and arrange embroidered patches.
+We use a heat press to attach the patches. The site is static:
 **Vite + React 18 + TypeScript + Tailwind CSS v4**, with no backend.
 
 ## Development
@@ -36,7 +36,7 @@ src/
 | Change | Where |
 |---|---|
 | Contact email | `CONTACT_EMAIL` in `src/data/showcase.ts` |
-| Patch photos, blanks, pricing note, market dates | `PATCH_IMAGES`, `PATCH_BLANKS`, `PATCH_PRICING_NOTE`, `MARKETS` in `src/data/showcase.ts` |
+| Patch photos, gallery text, pricing note, market dates | `PATCH_IMAGES`, `PATCH_IDEAS_INTRO`, `PATCH_PRICING_NOTE`, `MARKETS` in `src/data/showcase.ts` |
 | Add a new showcase image | drop into `image/` → add to `scripts/optimize-images.mjs` → `npm run optimize-images` |
 | Brand colors & fonts | `@theme` block in `src/index.css` |
 | Copy | directly in the relevant component |

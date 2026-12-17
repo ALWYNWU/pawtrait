@@ -6,19 +6,34 @@ import {
   type PatchSticker,
 } from '../data/patches.generated'
 
-/* Pouch colours, sampled from the real canvas pouches we sell. */
-const POUCH_COLORS = [
-  { name: 'Lavender', fill: '#d9d3ec' },
-  { name: 'Blush', fill: '#f2e1da' },
-  { name: 'Lemon', fill: '#efe58a' },
-  { name: 'Matcha', fill: '#bcdc9c' },
-  { name: 'Natural', fill: '#efeddb' },
+import ItemPreview from './ItemPreview'
+
+const COLORS = [
+  { name: 'Midnight blue', fill: '#20365c' },
+  { name: 'Forest green', fill: '#1c5043' },
+  { name: 'Burgundy', fill: '#762c40' },
+  { name: 'Plum', fill: '#513658' },
+  { name: 'Charcoal', fill: '#343338' },
 ]
 
-/** Largest side of a placed patch, as % of pouch width. */
-const PATCH_SIZE = 22
-/** Where patch centres may sit, in % of the pouch box (on the body, below the zip). */
-const BOUNDS = { minX: 12, maxX: 88, minY: 27, maxY: 88 }
+// Use the same coordinates as the 400 by 360 preview.
+const ITEMS = {
+  pouch: {
+    label: 'Pouch',
+    size: 80,
+    fabric: { left: 49, right: 392, top: 74, bottom: 319 },
+    spots: [[148, 142], [292, 142], [148, 248], [292, 248]],
+    extraSpots: [[220, 195], [100, 194], [340, 194], [220, 120], [220, 272]],
+  },
+  keychain: {
+    label: 'Keychain',
+    size: 68,
+    fabric: { left: 140, right: 260, top: 110, bottom: 345 },
+    spots: [[200, 152], [200, 227], [200, 302]],
+    extraSpots: [[180, 190], [220, 264], [220, 190], [180, 264]],
+  },
+}
+type Item = keyof typeof ITEMS
 /** Pixels the pointer must travel before a press becomes a drag. */
 const DRAG_THRESHOLD = 4
 
@@ -47,53 +62,55 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 const randomRot = () => Math.round((Math.random() - 0.5) * 16)
 const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)]
 
-function stickerStyle(s: PatchSticker): React.CSSProperties {
-  const ratio = s.w / Math.max(s.w, s.h)
-  return { width: `${PATCH_SIZE * ratio}%`, aspectRatio: `${s.w} / ${s.h}` }
+function starter(src: string, id: number, x: number, y: number, rot: number): Placed[] {
+  const sticker = PATCH_STICKERS.find((s) => s.src === `/patches/${src}.webp`)
+  return sticker ? [{ id, sticker, x, y, rot }] : []
 }
 
-const STARTER = [
-  { src: '/patches/cats-09.webp', x: 32, y: 48, rot: -6 },
-  { src: '/patches/dogs-05.webp', x: 66, y: 44, rot: 5 },
-  { src: '/patches/halloween-06.webp', x: 48, y: 73, rot: -2 },
-]
-
 export default function PouchDesigner() {
-  const [color, setColor] = useState(POUCH_COLORS[0])
+  const [item, setItem] = useState<Item>('pouch')
+  const { size, fabric, spots, extraSpots } = ITEMS[item]
+  const [colors, setColors] = useState({ pouch: COLORS[0], keychain: COLORS[1] })
+  const color = colors[item]
   const [activeSet, setActiveSet] = useState<PatchSetKey>('cats')
-  const [placed, setPlaced] = useState<Placed[]>(() =>
-    STARTER.flatMap((s, i) => {
-      const sticker = PATCH_STICKERS.find((p) => p.src === s.src)
-      return sticker ? [{ id: i + 1, sticker, x: s.x, y: s.y, rot: s.rot }] : []
-    }),
-  )
+  const pouch = useState<Placed[]>(() => [
+    ...starter('cats-09', 1, 148, 145, -6),
+    ...starter('dogs-05', 2, 288, 148, 5),
+    ...starter('halloween-06', 3, 215, 246, -2),
+  ])
+  const keychain = useState<Placed[]>(() => [
+    ...starter('dogs-05', 1, 200, 152, -5),
+    ...starter('cats-09', 2, 200, 302, 6),
+  ])
+  const [placed, setPlaced] = item === 'pouch' ? pouch : keychain
   const [selected, setSelected] = useState<number | null>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
-  const pouchRef = useRef<HTMLDivElement>(null)
+  const previewRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(100)
   const suppressClick = useRef(false)
 
-  function toPercent(clientX: number, clientY: number) {
-    const r = pouchRef.current!.getBoundingClientRect()
+  function position(clientX: number, clientY: number) {
+    const r = previewRef.current!.getBoundingClientRect()
+    const x = ((clientX - r.left) / r.width) * 400
+    const y = ((clientY - r.top) / r.height) * 360
+    const margin = size / 2 + 5
     return {
-      x: ((clientX - r.left) / r.width) * 100,
-      y: ((clientY - r.top) / r.height) * 100,
-      inside: clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom,
+      x: clamp(x, fabric.left + margin, fabric.right - margin),
+      y: clamp(y, fabric.top + margin, fabric.bottom - margin),
+      inside: x >= fabric.left && x <= fabric.right && y >= fabric.top && y <= fabric.bottom,
     }
   }
 
-  function addSticker(sticker: PatchSticker, x?: number, y?: number) {
+  function addSticker(sticker: PatchSticker, point?: { x: number; y: number }) {
     const id = nextId.current++
-    setPlaced((prev) => [
-      ...prev,
-      {
-        id,
-        sticker,
-        x: clamp(x ?? 25 + Math.random() * 50, BOUNDS.minX, BOUNDS.maxX),
-        y: clamp(y ?? 38 + Math.random() * 40, BOUNDS.minY, BOUNDS.maxY),
-        rot: randomRot(),
-      },
-    ])
+    const rot = randomRot()
+    setPlaced((prev) => {
+      if (point) return [...prev, { id, sticker, x: point.x, y: point.y, rot }]
+      // Prefer open space. If the item is full, leave part of each patch visible.
+      const distance = ([x, y]: number[]) => Math.min(size, ...prev.map((p) => Math.hypot(x - p.x, y - p.y)))
+      const [x, y] = [...spots, ...extraSpots].sort((a, b) => distance(b) - distance(a))[0]
+      return [...prev, { id, sticker, x, y, rot }]
+    })
     setSelected(id)
   }
 
@@ -103,12 +120,6 @@ export default function PouchDesigner() {
   }
 
   function surprise() {
-    const spots = [
-      [32, 44],
-      [68, 42],
-      [36, 74],
-      [66, 72],
-    ]
     setPlaced(
       spots.map(([x, y]) => ({ id: nextId.current++, sticker: pick(PATCH_STICKERS), x, y, rot: randomRot() })),
     )
@@ -136,12 +147,12 @@ export default function PouchDesigner() {
         return
       }
       if (!(d.active || moved)) return
-      const centre = toPercent(e.clientX - d.offX, e.clientY - d.offY)
-      const pointer = toPercent(e.clientX, e.clientY)
+      const centre = position(e.clientX - d.offX, e.clientY - d.offY)
+      const pointer = position(e.clientX, e.clientY)
       setPlaced((prev) =>
         prev.map((it) =>
           it.id === d.id
-            ? { ...it, x: clamp(centre.x, BOUNDS.minX, BOUNDS.maxX), y: clamp(centre.y, BOUNDS.minY, BOUNDS.maxY) }
+            ? { ...it, x: centre.x, y: centre.y }
             : it,
         ),
       )
@@ -153,30 +164,33 @@ export default function PouchDesigner() {
       updateDrag(null)
       if (d.active) suppressClick.current = true
       if (d.kind === 'new' && d.active) {
-        const p = toPercent(e.clientX, e.clientY)
-        if (p.inside) addSticker(d.sticker, p.x, p.y)
+        const p = position(e.clientX, e.clientY)
+        if (p.inside) addSticker(d.sticker, p)
       }
       if (d.kind === 'move') {
         if (d.active && d.outside) removeSticker(d.id)
         else if (!d.active) setSelected(d.id)
       }
     }
+    function onCancel() {
+      updateDrag(null)
+    }
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
-    window.addEventListener('pointercancel', onUp)
+    window.addEventListener('pointercancel', onCancel)
     return () => {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
-      window.removeEventListener('pointercancel', onUp)
+      window.removeEventListener('pointercancel', onCancel)
     }
-  }, [dragging])
+  }, [dragging, item])
 
   function startMove(e: React.PointerEvent, item: Placed) {
     e.preventDefault()
     e.stopPropagation()
-    const r = pouchRef.current!.getBoundingClientRect()
-    const cx = r.left + (item.x / 100) * r.width
-    const cy = r.top + (item.y / 100) * r.height
+    const r = previewRef.current!.getBoundingClientRect()
+    const cx = r.left + (item.x / 400) * r.width
+    const cy = r.top + (item.y / 360) * r.height
     // bring to front
     setPlaced((prev) => [...prev.filter((it) => it.id !== item.id), item])
     updateDrag({
@@ -192,33 +206,51 @@ export default function PouchDesigner() {
   }
 
   function startNew(e: React.PointerEvent, sticker: PatchSticker) {
+    suppressClick.current = false
     // touch: tap-to-add only, so the tray stays scrollable
     if (e.pointerType === 'touch') return
     e.preventDefault()
     updateDrag({ kind: 'new', sticker, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, active: false })
   }
 
-  const ghostWidth = pouchRef.current ? (pouchRef.current.getBoundingClientRect().width * PATCH_SIZE) / 100 : 100
+  const ghostWidth = previewRef.current ? (previewRef.current.getBoundingClientRect().width * size) / 400 : 100
   const tray = PATCH_STICKERS.filter((s) => s.set === activeSet)
   const movingOutside = drag?.kind === 'move' && drag.active && drag.outside
 
   return (
     <div className="grid items-start gap-x-8 gap-y-6 rounded-3xl bg-linen p-5 shadow-soft sm:p-8 lg:grid-cols-[1.1fr_1fr] lg:grid-rows-[auto_1fr]">
-      {/* heading first in the DOM so phones read it before the pouch; on desktop it sits top-right */}
       <div className="lg:col-start-2 lg:row-start-1">
         <h3 className="font-display text-2xl font-semibold">Design your own item</h3>
-        <p className="mt-1 font-semibold text-coffee-light">Try your design on this sample pouch. Show it to us at the booth.</p>
+        <p className="mt-1 font-semibold text-coffee-light">Choose an item and show us your design at the booth.</p>
+        <div role="group" aria-label="Item" className="mt-4 inline-flex rounded-full bg-cream p-1 shadow-soft">
+          {(['pouch', 'keychain'] as const).map((key) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={item === key}
+              onClick={() => {
+                updateDrag(null)
+                setSelected(null)
+                setItem(key)
+              }}
+              className={`rounded-full px-5 py-2 text-sm font-bold transition-colors ${
+                item === key ? 'bg-coffee text-cream' : 'text-coffee hover:bg-cream-dark'
+              }`}
+            >
+              {ITEMS[key].label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* ---------- the pouch ---------- */}
-      <div className="-mt-8 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0">
+      <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-center">
         <div
-          ref={pouchRef}
+          ref={previewRef}
           onPointerDown={() => setSelected(null)}
           className="relative mx-auto w-full max-w-[520px] select-none"
           style={{ aspectRatio: '400 / 360' }}
         >
-          <PouchSvg fill={color.fill} />
+          <ItemPreview item={item} fill={color.fill} />
           {placed.map((item) => {
             const isDragging = drag?.kind === 'move' && drag.id === item.id
             const lifted = isDragging && drag.active
@@ -236,12 +268,13 @@ export default function PouchDesigner() {
                   lifted && movingOutside ? 'opacity-40' : ''
                 }`}
                 style={{
-                  ...stickerStyle(item.sticker),
-                  left: `${item.x}%`,
-                  top: `${item.y}%`,
+                  width: `${(size / 4) * item.sticker.w / Math.max(item.sticker.w, item.sticker.h)}%`,
+                  aspectRatio: `${item.sticker.w} / ${item.sticker.h}`,
+                  left: `${item.x / 4}%`,
+                  top: `${item.y / 3.6}%`,
                   transform: `translate(-50%, -50%) rotate(${item.rot}deg) scale(${lifted ? 1.08 : 1})`,
                   transition: isDragging ? 'none' : 'transform 150ms',
-                  filter: `drop-shadow(0 ${lifted ? 6 : 2}px ${lifted ? 6 : 2}px rgb(60 40 20 / 0.35))`,
+                  filter: `drop-shadow(0 0 1px #fff3db) drop-shadow(0 0 1px #fff3db) drop-shadow(0 ${lifted ? 6 : 2}px ${lifted ? 6 : 2}px rgb(60 40 20 / 0.35))`,
                 }}
               >
                 <img src={item.sticker.src} alt="" draggable={false} className="pointer-events-none h-full w-full" />
@@ -251,7 +284,7 @@ export default function PouchDesigner() {
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={() => removeSticker(item.id)}
                     aria-label="Remove patch"
-                    className="absolute -top-2 -right-2 grid h-6 w-6 place-items-center rounded-full bg-coffee text-xs font-bold text-white shadow-soft hover:bg-terracotta"
+                    className="absolute -top-2 -right-2 grid h-6 w-6 place-items-center rounded-full bg-coffee text-xs font-bold text-cream shadow-soft hover:bg-terracotta"
                     style={{ transform: `rotate(${-item.rot}deg)` }}
                   >
                     ✕
@@ -264,27 +297,27 @@ export default function PouchDesigner() {
 
         <p className="mt-4 text-center text-sm font-semibold text-coffee-light">
           {movingOutside
-            ? 'Let go to remove this patch 👋'
-            : 'Drag or tap patches to add · drag to move · drag off the pouch to remove'}
+            ? 'Release to remove this patch.'
+            : `Tap a patch to add it. Drag to move it. Drag it off the ${item} to remove it.`}
         </p>
       </div>
 
       {/* ---------- controls ---------- */}
       <div className="lg:col-start-2 lg:row-start-2">
-        <p className="text-sm font-bold">Pouch colour</p>
-        <div className="mt-2 flex flex-wrap gap-2.5">
-          {POUCH_COLORS.map((c) => (
+        <p className="text-sm font-bold">Colour <span className="ml-2 font-semibold text-coffee-light">{color.name}</span></p>
+        <div role="group" aria-label="Colour" className="mt-2 flex flex-wrap gap-2.5">
+          {COLORS.map((c) => (
             <button
               key={c.name}
               type="button"
-              onClick={() => setColor(c)}
+              onClick={() => setColors({ ...colors, [item]: c })}
               aria-label={c.name}
               aria-pressed={color.name === c.name}
               title={c.name}
               className={`h-9 w-9 rounded-full border-2 shadow-soft transition-transform hover:scale-110 ${
                 color.name === c.name
-                  ? 'border-coffee ring-2 ring-coffee/20 ring-offset-2 ring-offset-linen'
-                  : 'border-white'
+                  ? 'border-cream ring-2 ring-coffee ring-offset-1 ring-offset-linen'
+                  : 'border-transparent'
               }`}
               style={{ background: c.fill }}
             />
@@ -300,7 +333,7 @@ export default function PouchDesigner() {
               onClick={() => setActiveSet(set.key)}
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
                 activeSet === set.key
-                  ? 'bg-sage text-white'
+                  ? 'bg-sage text-cream'
                   : 'bg-cream-dark text-coffee-light hover:bg-sage-light hover:text-coffee'
               }`}
             >
@@ -315,14 +348,14 @@ export default function PouchDesigner() {
               key={sticker.src}
               type="button"
               onPointerDown={(e) => startNew(e, sticker)}
-              onClick={() => {
-                if (suppressClick.current) {
+              onClick={(e) => {
+                if (suppressClick.current && e.detail > 0) {
                   suppressClick.current = false
                   return
                 }
                 addSticker(sticker)
               }}
-              aria-label="Add this patch to the pouch"
+              aria-label={`Add this patch to the ${item}`}
               className="grid aspect-square cursor-grab place-items-center rounded-xl p-1.5 transition-colors hover:bg-sage-light/70 active:cursor-grabbing"
             >
               <img
@@ -340,7 +373,7 @@ export default function PouchDesigner() {
           <button
             type="button"
             onClick={surprise}
-            className="rounded-full bg-terracotta px-5 py-2.5 text-sm font-bold text-white shadow-soft transition-colors hover:bg-terracotta-dark"
+            className="rounded-full bg-terracotta px-5 py-2.5 text-sm font-bold text-cream shadow-soft transition-colors hover:bg-terracotta-dark"
           >
             🎲 Surprise me
           </button>
@@ -373,62 +406,5 @@ export default function PouchDesigner() {
         />
       )}
     </div>
-  )
-}
-
-/** Canvas zip pouch, drawn to match the blanks we sell. */
-function PouchSvg({ fill }: { fill: string }) {
-  return (
-    <svg viewBox="0 0 400 360" className="absolute inset-0 h-full w-full" aria-hidden="true">
-      <defs>
-        <pattern id="pouch-weave" width="5" height="5" patternUnits="userSpaceOnUse">
-          <path d="M0 2.5h5M2.5 0v5" stroke="#000" strokeOpacity="0.05" strokeWidth="1.2" />
-        </pattern>
-        <linearGradient id="pouch-shade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.18" />
-          <stop offset="0.6" stopColor="#fff" stopOpacity="0" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.1" />
-        </linearGradient>
-        <filter id="pouch-soft" x="-10%" y="-10%" width="120%" height="130%">
-          <feDropShadow dx="0" dy="8" stdDeviation="9" floodColor="#4a3728" floodOpacity="0.22" />
-        </filter>
-      </defs>
-
-      {/* body */}
-      <g filter="url(#pouch-soft)">
-        <rect x="22" y="40" width="356" height="300" rx="16" fill={fill} style={{ transition: 'fill 250ms' }} />
-      </g>
-      <rect x="22" y="40" width="356" height="300" rx="16" fill="url(#pouch-weave)" />
-      <rect x="22" y="40" width="356" height="300" rx="16" fill="url(#pouch-shade)" />
-      <rect
-        x="32"
-        y="74"
-        width="336"
-        height="256"
-        rx="10"
-        fill="none"
-        stroke="#000"
-        strokeOpacity="0.13"
-        strokeWidth="1.5"
-        strokeDasharray="5 4"
-      />
-
-      {/* zipper tape + teeth */}
-      <path d="M38 40h324a16 16 0 0 1 16 16v8H22v-8a16 16 0 0 1 16-16z" fill="#2e2926" />
-      <line x1="30" y1="52" x2="370" y2="52" stroke="#6d6660" strokeWidth="5" strokeDasharray="2.5 2.5" />
-
-      {/* zipper slider + pull */}
-      <g transform="translate(300 44)">
-        <rect x="-12" y="0" width="24" height="17" rx="4" fill="#9a948d" />
-        <rect x="-4" y="12" width="8" height="26" rx="4" fill="#b7b1aa" stroke="#8c867f" strokeWidth="1.5" />
-      </g>
-
-      {/* striped side tab + ring */}
-      <circle cx="8" cy="112" r="15" fill="none" stroke="#c8c3bc" strokeWidth="4" />
-      <rect x="6" y="98" width="30" height="28" rx="3" fill="#1f2a44" />
-      <rect x="6" y="105" width="30" height="5" fill="#fff" />
-      <rect x="6" y="110" width="30" height="6" fill="#c8323a" />
-      <rect x="6" y="116" width="30" height="5" fill="#fff" />
-    </svg>
   )
 }

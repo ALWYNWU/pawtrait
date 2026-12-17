@@ -1,10 +1,23 @@
 export const CONTACT_EMAIL = 'pawtraitpet@gmail.com'
 export const INSTAGRAM = 'https://www.instagram.com/pawtrait.yyc/'
+
+export const STUDIO_STORY = {
+  photos: [
+    { src: '/showcase/cat-chair.webp', alt: 'Our silver tabby in a plush chair shaped like a puppy' },
+    { src: '/showcase/cat-shop.webp', alt: 'Our brown tabby on the roof of a cardboard shop' },
+  ],
+  paragraphs: [
+    'Our cats have very different ideas about the perfect seat. One chose a plush puppy chair. The other chose the roof of a cardboard shop.',
+    'In our logo, they share a nap. These two inspired us to design some of the embroidered patches we bring to Calgary markets.',
+    'At our Patch Bar, you choose the patches and we press them onto your item. Does that little cat in a box remind you of anyone?',
+  ],
+}
+
 export const HERO_PRODUCTS = [
   {
     type: 'pouch',
-    src: '/showcase/sukh-pouch.webp',
-    alt: 'Blue canvas pouch with a smiling sun and colourful letters that spell SUKH',
+    src: '/showcase/party-pouch.webp',
+    alt: 'Navy denim pouch with a dog patch. The dog wears heart-shaped sunglasses and a party hat.',
   },
   {
     type: 'suitcase',
@@ -28,57 +41,35 @@ export interface PatchImage {
 
 export const PATCH_IMAGES: PatchImage[] = [
   {
-    src: '/showcase/patch-strap-cat.webp',
-    alt: 'Cream keychain strap decorated with a black cat and balloon patches',
-    caption: 'Keychain strap — black cat & balloons',
+    src: '/showcase/idea-party.webp',
+    alt: 'A denim pouch with a dog in heart sunglasses, a party hat and a tennis racket',
+    caption: 'Party dog pouch',
   },
   {
-    src: '/showcase/patch-bandanas.webp',
-    alt: 'Pet bandanas decorated with embroidered patches and name letters',
-    caption: 'Pet bandanas with name letters',
+    src: '/showcase/idea-card.webp',
+    alt: 'A canvas card holder on a yellow tray with tiny food and animal patches',
+    caption: 'Canvas card holder',
   },
   {
-    src: '/showcase/patch-pouches.webp',
-    alt: 'Pastel canvas zip pouches, blank and ready for patches',
-    caption: 'Canvas zip pouches — blank & ready',
+    src: '/showcase/idea-travel.webp',
+    alt: 'A navy travel pouch with a postage stamp, palm tree and ENJOY patch',
+    caption: 'Travel pouch',
   },
   {
-    src: '/showcase/patch-set-outdoors.webp',
-    alt: 'Twenty round embroidered outdoor adventure badges',
-    caption: 'Outdoor badge collection',
+    src: '/showcase/idea-journal.webp',
+    alt: 'A denim notebook cover with black and cream animal patches and heart letters',
+    caption: 'Denim notebook cover',
   },
   {
-    src: '/showcase/patch-set-black-cats.webp',
-    alt: 'Black cat embroidered patch collection',
-    caption: 'Black cat collection',
-  },
-  {
-    src: '/showcase/patch-set-dachshunds.webp',
-    alt: 'Dachshund embroidered patch collection',
-    caption: 'Dachshund collection',
-  },
-  {
-    src: '/showcase/patch-set-halloween.webp',
-    alt: 'Mini Halloween embroidered patches',
-    caption: 'Halloween minis',
-  },
-  {
-    src: '/showcase/patch-set-ghosts.webp',
-    alt: 'Little ghost and black cat patches',
-    caption: 'Little ghosts',
+    src: '/showcase/idea-minibag.webp',
+    alt: 'A small denim handbag with a puppy, a yellow hat and three other patches',
+    caption: 'Mini denim bag',
   },
 ]
 
-export const PATCH_BLANKS = [
-  'Keychain straps',
-  'Felt charms',
-  'Canvas zip pouches',
-  'Pet bandanas',
-  'Tote bags',
-  'Bring your own cap, jacket or jeans',
-]
+export const PATCH_IDEAS_INTRO = 'Start with one favourite patch or combine a few to tell a story.'
 
-/** Shown under the blanks list when non-empty, e.g. "Patches $2–5 · Blanks $8–15". */
+/** If you add a price note, it appears above the gallery. */
 export const PATCH_PRICING_NOTE = ''
 
 export interface Market {

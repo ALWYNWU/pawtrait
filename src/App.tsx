@@ -1,20 +1,24 @@
+import { useLayoutEffect } from 'react'
 import Navbar from './components/Navbar'
-import Market from './components/Market'
 import Patches from './components/Patches'
 import Footer from './components/Footer'
 import { HERO_PRODUCTS, INSTAGRAM } from './data/showcase'
 
 export default function App() {
+  useLayoutEffect(() => {
+    // Links from other pages need their targets after React renders the home page.
+    const id = window.location.hash.slice(1)
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+  }, [])
+
   return (
     <div id="top">
-      <Market />
       <Navbar />
       <main>
         <section className="studio-hero wrap">
           <div className="studio-intro">
-            <p className="eyebrow">Calgary, Alberta</p>
             <h1>The <em>Patch Bar</em></h1>
-            <p>Personalize a pouch, keychain or felt charm. Choose your patches and we press them on at our market booth.</p>
+            <p>Choose an item and arrange your favourite embroidered patches. We press them onto your item at our market booth.</p>
             <div className="actions">
               <a className="studio-button" href="#designer">Design your own item <span aria-hidden="true">↗</span></a>
               <a href="#patches">How it works ↓</a>

@@ -12,10 +12,29 @@ const OUT = 'public/showcase'
 
 /** @type {{src: string, out: string, size: number, region?: import('sharp').Region}[]} */
 const manifest = [
+  { src: 'original_1.jpg', out: 'cat-chair.webp', size: 960 },
+  { src: 'original_4.jpg', out: 'cat-shop.webp', size: 960 },
   // Patches (iron-on patch DIY line)
-  { src: 'sukh-pouch.png', out: 'sukh-pouch.webp', size: 1050 },
+  { src: 'party-pouch.png', out: 'party-pouch.webp', size: 1050 },
   { src: 'dino-suitcase.png', out: 'dino-suitcase.webp', size: 800 },
   { src: 'wish-clover.png', out: 'wish-clover.webp', size: 800 },
+  {
+    src: 'idea-party.jpg', out: 'idea-party.webp', size: 1100,
+    region: { left: 150, top: 558, width: 1040, height: 1040 },
+  },
+  {
+    src: 'idea-card.jpg', out: 'idea-card.webp', size: 1100,
+    region: { left: 0, top: 65, width: 1280, height: 1280 },
+  },
+  { src: 'idea-travel-clean.png', out: 'idea-travel.webp', size: 1100 },
+  {
+    src: 'idea-journal.jpg', out: 'idea-journal.webp', size: 1100,
+    region: { left: 55, top: 254, width: 1190, height: 1190 },
+  },
+  {
+    src: 'idea-minibag.jpg', out: 'idea-minibag.webp', size: 1100,
+    region: { left: 89, top: 256, width: 1170, height: 1170 },
+  },
   {
     src: 'market-keychains.png',
     out: 'market-keychains.webp',
