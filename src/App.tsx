@@ -2,7 +2,7 @@ import Navbar from './components/Navbar'
 import Market from './components/Market'
 import Patches from './components/Patches'
 import Footer from './components/Footer'
-import { HERO_ACCESSORIES, INSTAGRAM } from './data/showcase'
+import { HERO_PRODUCTS, INSTAGRAM } from './data/showcase'
 
 export default function App() {
   return (
@@ -21,14 +21,8 @@ export default function App() {
             </div>
           </div>
           <figure className="product-photos">
-            <div className="pouch-photo">
-              <img src="/showcase/patch-pouches.webp" alt="Canvas pouches with embroidered patches" />
-              <img src="/patches/cats-01.webp" alt="" />
-              <img src="/patches/dogs-10.webp" alt="" />
-              <img src="/patches/outdoors-03.webp" alt="" />
-            </div>
-            {HERO_ACCESSORIES.map(photo => (
-              <img key={photo.src} src={photo.src} alt={photo.alt} />
+            {HERO_PRODUCTS.map(product => (
+              <img key={product.src} className={product.type} src={product.src} alt={product.alt} />
             ))}
           </figure>
         </section>

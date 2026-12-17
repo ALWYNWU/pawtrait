@@ -13,6 +13,9 @@ const OUT = 'public/showcase'
 /** @type {{src: string, out: string, size: number, region?: import('sharp').Region}[]} */
 const manifest = [
   // Patches (iron-on patch DIY line)
+  { src: 'sukh-pouch.png', out: 'sukh-pouch.webp', size: 1050 },
+  { src: 'dino-suitcase.png', out: 'dino-suitcase.webp', size: 800 },
+  { src: 'wish-clover.png', out: 'wish-clover.webp', size: 800 },
   {
     src: 'market-keychains.png',
     out: 'market-keychains.webp',

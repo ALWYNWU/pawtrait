@@ -101,27 +101,32 @@ h2 { font: 400 clamp(2.25rem, 3.6vw, 3.4rem)/1.1 var(--font-display); letter-spa
 .studio-button:hover { background: var(--color-sage); }
 .studio-button span { font-size: 1.2rem; }
 .product-photos {
-  display: grid;
-  grid-template-columns: 56fr 44fr;
-  grid-template-rows: 46fr 54fr;
-  gap: 2%;
-  aspect-ratio: 1.16;
+  position: relative;
+  aspect-ratio: 1.08;
   min-width: 0;
 }
-.product-photos > * {
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  object-fit: cover;
-  border-radius: clamp(1rem, 2vw, 1.6rem);
+.product-photos img {
+  position: absolute;
+  filter: drop-shadow(0 5px 5px rgb(69 42 20 / 17%));
 }
-.pouch-photo { grid-row: span 2; position: relative; overflow: hidden; }
-.pouch-photo img:first-child { width: 100%; height: 100%; object-fit: cover; object-position: 24% center; }
-.pouch-photo img + img { position: absolute; filter: drop-shadow(1px 2px 1px #38230945); }
-.pouch-photo img:nth-child(2) { width: 34%; top: 59%; left: 27%; transform: rotate(-19deg); }
-.pouch-photo img:nth-child(3) { width: 30%; top: 14%; left: 51%; transform: rotate(-9deg); }
-.pouch-photo img:nth-child(4) { width: 22%; top: 33%; left: 4%; transform: rotate(-22deg); }
+.product-photos .pouch {
+  width: 74%;
+  top: 1%;
+  left: 4%;
+  transform: rotate(-8deg);
+}
+.product-photos .suitcase {
+  width: 34%;
+  bottom: 0;
+  right: 1%;
+  transform: rotate(12deg);
+}
+.product-photos .clover {
+  width: 36%;
+  bottom: -1%;
+  left: 9%;
+  transform: rotate(-12deg);
+}
 
 .steps { background: var(--color-sage-light); padding-block: 3.4rem; }
 .steps ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 2rem; }

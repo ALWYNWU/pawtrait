@@ -1,8 +1,21 @@
 export const CONTACT_EMAIL = 'pawtraitpet@gmail.com'
 export const INSTAGRAM = 'https://www.instagram.com/pawtrait.yyc/'
-export const HERO_ACCESSORIES = [
-  { src: '/showcase/market-keychains.webp', alt: 'Colourful woven keychain straps at our market booth' },
-  { src: '/showcase/patch-felt-charm.webp', alt: 'Pink felt suitcase charm with an embroidered dinosaur' },
+export const HERO_PRODUCTS = [
+  {
+    type: 'pouch',
+    src: '/showcase/sukh-pouch.webp',
+    alt: 'Blue canvas pouch with a smiling sun and colourful letters that spell SUKH',
+  },
+  {
+    type: 'suitcase',
+    src: '/showcase/dino-suitcase.webp',
+    alt: 'Pink felt suitcase with a green dinosaur and a yellow rider',
+  },
+  {
+    type: 'clover',
+    src: '/showcase/wish-clover.webp',
+    alt: 'Green felt clover with animal patches and the word WISH',
+  },
 ]
 
 /* ---------- Patches: iron-on embroidered patch DIY line ---------- */
