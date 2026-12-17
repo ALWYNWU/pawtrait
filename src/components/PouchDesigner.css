@@ -167,6 +167,3 @@
   .designer-actions { margin-top: .35rem; }
   .designer-preview { --stage: clamp(9.5rem, calc(var(--available) - 21rem), 12rem); }
 }
-@media (width < 64rem) and (min-height: 36rem) {
-  .designer-preview { position: sticky; top: var(--header-height); }
-}

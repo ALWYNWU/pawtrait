@@ -56,6 +56,8 @@ h2 { font: 400 clamp(2.25rem, 3.6vw, 3.4rem)/1.1 var(--font-display); letter-spa
 }
 .market-date, .market-date > div { justify-content: center; gap: 1.4rem; }
 .market-date strong { color: var(--color-apricot); font-weight: 800; }
+.market-date b a { text-decoration: none; }
+.time-short { display: none; }
 .market-date b { border-left: 1px solid #fffaf058; padding-left: 1.4rem; }
 .market a, .market-date button, .actions a + a {
   text-decoration: underline;
@@ -237,8 +239,14 @@ footer a:not(.wordmark):hover { text-decoration: underline; }
   .steps h3 { margin-top: .9rem; }
 }
 @media (max-width: 760px) {
-  .market { font-size: .84rem; padding-block: .7rem; }
-  .market-date > div { width: 100%; flex-wrap: wrap; gap: .1rem .7rem; }
+  /* The sticky header must stay short on phones. */
+  .market { font-size: .84rem; line-height: 1.4; padding-block: .5rem; }
+  .market-date { gap: .05rem 1rem; }
+  .market-date > div { width: 100%; flex-wrap: wrap; gap: .05rem .7rem; order: 1; }
+  .market-date strong { width: auto; }
+  .market-place, .time-long { display: none; }
+  .market-date b a { text-decoration: underline; }
+  .time-short { display: inline; }
   .wordmark { font-size: 1.32rem; gap: .35rem; }
   .wordmark img { width: 3.25rem; height: 2.15rem; }
   .wordmark small { font-size: .51rem; }
