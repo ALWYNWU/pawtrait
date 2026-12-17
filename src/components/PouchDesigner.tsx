@@ -7,6 +7,7 @@ import {
 } from '../data/patches.generated'
 
 import ItemPreview from './ItemPreview'
+import './PouchDesigner.css'
 
 const COLORS = [
   { name: 'Midnight blue', fill: '#20365c' },
@@ -36,6 +37,7 @@ const ITEMS = {
 type Item = keyof typeof ITEMS
 /** Pixels the pointer must travel before a press becomes a drag. */
 const DRAG_THRESHOLD = 4
+const PAGE_SIZE = 10
 
 interface Placed {
   id: number
@@ -73,6 +75,8 @@ export default function PouchDesigner() {
   const [colors, setColors] = useState({ pouch: COLORS[0], keychain: COLORS[1] })
   const color = colors[item]
   const [activeSet, setActiveSet] = useState<PatchSetKey>('cats')
+  const [page, setPage] = useState(0)
+  const trayRef = useRef<HTMLDivElement>(null)
   const pouch = useState<Placed[]>(() => [
     ...starter('cats-09', 1, 148, 145, -6),
     ...starter('dogs-05', 2, 288, 148, 5),
@@ -215,35 +219,76 @@ export default function PouchDesigner() {
 
   const ghostWidth = previewRef.current ? (previewRef.current.getBoundingClientRect().width * size) / 400 : 100
   const tray = PATCH_STICKERS.filter((s) => s.set === activeSet)
+  const pages = Math.ceil(tray.length / PAGE_SIZE)
   const movingOutside = drag?.kind === 'move' && drag.active && drag.outside
 
   return (
-    <div className="grid items-start gap-x-8 gap-y-6 rounded-3xl bg-linen p-5 shadow-soft sm:p-8 lg:grid-cols-[1.1fr_1fr] lg:grid-rows-[auto_1fr]">
+    <div className="designer-panel relative grid items-start gap-x-8 gap-y-6 rounded-3xl bg-linen p-5 shadow-soft sm:p-8 lg:grid-cols-[1.1fr_1fr] lg:grid-rows-[auto_1fr]">
+      <button
+        type="button"
+        className="designer-try flex"
+        onClick={() => addSticker(pick(tray))}
+      >
+        <svg aria-hidden="true" className="hidden lg:block" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M10 10l6 18 3.5-7 6.5 7 3-3-6.5-6.5 6.5-3Z" fill="currentColor" />
+          <path d="M4 4l2 2M11 1v4m7-1-3 3M1 11h4m-1 7 3-3" />
+        </svg>
+        <span className="hidden lg:inline">Click to try!</span>
+        <span className="lg:hidden">Try it!</span>
+        <span className="sr-only">Add a random patch to the {item}.</span>
+      </button>
       <div className="lg:col-start-2 lg:row-start-1">
         <h3 className="font-display text-2xl font-semibold">Design your own item</h3>
-        <p className="mt-1 font-semibold text-coffee-light">Choose an item and show us your design at the booth.</p>
-        <div role="group" aria-label="Item" className="mt-4 inline-flex rounded-full bg-cream p-1 shadow-soft">
-          {(['pouch', 'keychain'] as const).map((key) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={item === key}
-              onClick={() => {
-                updateDrag(null)
-                setSelected(null)
-                setItem(key)
-              }}
-              className={`rounded-full px-5 py-2 text-sm font-bold transition-colors ${
-                item === key ? 'bg-coffee text-cream' : 'text-coffee hover:bg-cream-dark'
-              }`}
-            >
-              {ITEMS[key].label}
-            </button>
-          ))}
+        <p className="mt-1 hidden font-semibold text-coffee-light lg:block">Choose an item and show us your design at the booth.</p>
+        <p className="designer-hint lg:hidden">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M8 13V6a2 2 0 0 1 4 0v5l6 1.5q3 .7 2 5L19 22H9l-6-8q1-3 5 0M3 7a7 7 0 0 1 14 0" />
+          </svg>
+          {movingOutside ? 'Release to remove this patch.' : selected
+            ? 'Drag to move it. Tap × to remove it.'
+            : 'Tap a patch to add it. Drag to move it.'}
+        </p>
+        <div className="designer-options">
+          <div role="group" aria-label="Item" className="inline-flex rounded-full bg-cream p-1 shadow-soft">
+            {(['pouch', 'keychain'] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={item === key}
+                onClick={() => {
+                  updateDrag(null)
+                  setSelected(null)
+                  setItem(key)
+                }}
+                className={`rounded-full px-5 py-2 text-sm font-bold transition-colors ${
+                  item === key ? 'bg-coffee text-cream' : 'text-coffee hover:bg-cream-dark'
+                }`}
+              >
+                {ITEMS[key].label}
+              </button>
+            ))}
+          </div>
+          <div className="designer-colours">
+            <p className="hidden text-sm font-bold lg:block">Colour <span className="ml-2 font-semibold text-coffee-light">{color.name}</span></p>
+            <div role="group" aria-label="Colour" className="flex lg:mt-2 lg:gap-2.5">
+              {COLORS.map((c) => (
+                <button
+                  key={c.name}
+                  type="button"
+                  onClick={() => setColors({ ...colors, [item]: c })}
+                  aria-label={c.name}
+                  aria-pressed={color.name === c.name}
+                  title={c.name}
+                >
+                  <span style={{ background: c.fill }} />
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-center">
+      <div data-item={item} className="designer-preview lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-center">
         <div
           ref={previewRef}
           onPointerDown={() => setSelected(null)}
@@ -284,7 +329,8 @@ export default function PouchDesigner() {
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={() => removeSticker(item.id)}
                     aria-label="Remove patch"
-                    className="absolute -top-2 -right-2 grid h-6 w-6 place-items-center rounded-full bg-coffee text-xs font-bold text-cream shadow-soft hover:bg-terracotta"
+                    data-side={item.x > 290 ? 'left' : 'right'}
+                    className="designer-remove absolute -top-2 -right-2 grid h-6 w-6 place-items-center rounded-full bg-coffee text-xs font-bold text-cream shadow-soft hover:bg-terracotta"
                     style={{ transform: `rotate(${-item.rot}deg)` }}
                   >
                     ✕
@@ -295,81 +341,75 @@ export default function PouchDesigner() {
           })}
         </div>
 
-        <p className="mt-4 text-center text-sm font-semibold text-coffee-light">
+        <p className="mt-4 hidden text-center text-sm font-semibold text-coffee-light lg:block">
           {movingOutside
             ? 'Release to remove this patch.'
-            : `Tap a patch to add it. Drag to move it. Drag it off the ${item} to remove it.`}
+            : `Click a patch to add it. Drag to move it. Drag it off the ${item} to remove it.`}
         </p>
       </div>
 
       {/* ---------- controls ---------- */}
-      <div className="lg:col-start-2 lg:row-start-2">
-        <p className="text-sm font-bold">Colour <span className="ml-2 font-semibold text-coffee-light">{color.name}</span></p>
-        <div role="group" aria-label="Colour" className="mt-2 flex flex-wrap gap-2.5">
-          {COLORS.map((c) => (
-            <button
-              key={c.name}
-              type="button"
-              onClick={() => setColors({ ...colors, [item]: c })}
-              aria-label={c.name}
-              aria-pressed={color.name === c.name}
-              title={c.name}
-              className={`h-9 w-9 rounded-full border-2 shadow-soft transition-transform hover:scale-110 ${
-                color.name === c.name
-                  ? 'border-cream ring-2 ring-coffee ring-offset-1 ring-offset-linen'
-                  : 'border-transparent'
-              }`}
-              style={{ background: c.fill }}
-            />
-          ))}
-        </div>
-
-        <p className="mt-5 text-sm font-bold">Patches</p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
+      <div className="min-w-0 lg:col-start-2 lg:row-start-2">
+        <p className="hidden text-sm font-bold lg:block">Patches</p>
+        <div className="designer-sets flex flex-wrap gap-1.5 lg:mt-2" role="group" aria-label="Patch categories">
           {PATCH_SETS.map((set) => (
             <button
               key={set.key}
               type="button"
-              onClick={() => setActiveSet(set.key)}
+              aria-pressed={activeSet === set.key}
+              onClick={() => {
+                setActiveSet(set.key)
+                setPage(0)
+                trayRef.current?.scrollTo(0, 0)
+              }}
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
                 activeSet === set.key
                   ? 'bg-sage text-cream'
                   : 'bg-cream-dark text-coffee-light hover:bg-sage-light hover:text-coffee'
               }`}
             >
-              {set.label}
+              <span className="lg:hidden">{set.key === 'cats' ? 'Cats' : set.key === 'dogs' ? 'Dogs' : set.label}</span>
+              <span className="hidden lg:inline">{set.label}</span>
             </button>
           ))}
         </div>
 
-        <div className="mt-3 grid max-h-72 grid-cols-4 gap-2 overflow-y-auto rounded-2xl bg-cream p-2.5 sm:grid-cols-5">
-          {tray.map((sticker) => (
-            <button
-              key={sticker.src}
-              type="button"
-              onPointerDown={(e) => startNew(e, sticker)}
-              onClick={(e) => {
-                if (suppressClick.current && e.detail > 0) {
-                  suppressClick.current = false
-                  return
-                }
-                addSticker(sticker)
-              }}
-              aria-label={`Add this patch to the ${item}`}
-              className="grid aspect-square cursor-grab place-items-center rounded-xl p-1.5 transition-colors hover:bg-sage-light/70 active:cursor-grabbing"
-            >
-              <img
-                src={sticker.src}
-                alt=""
-                draggable={false}
-                loading="lazy"
-                className="pointer-events-none max-h-full max-w-full object-contain"
-              />
-            </button>
+        <div
+          ref={trayRef}
+          className="designer-tray rounded-2xl bg-cream lg:mt-3 lg:grid lg:max-h-72 lg:grid-cols-5 lg:gap-2 lg:overflow-y-auto lg:p-2.5"
+          onScroll={({ currentTarget }) => setPage(clamp(Math.round(currentTarget.scrollLeft / currentTarget.clientWidth), 0, pages - 1))}
+        >
+          {Array.from({ length: pages }, (_, i) => (
+            <div className="designer-page lg:contents" key={i}>
+              {tray.slice(i * PAGE_SIZE, (i + 1) * PAGE_SIZE).map((sticker) => (
+                <button
+                  key={sticker.src}
+                  type="button"
+                  onPointerDown={(e) => startNew(e, sticker)}
+                  onClick={(e) => {
+                    if (suppressClick.current && e.detail > 0) {
+                      suppressClick.current = false
+                      return
+                    }
+                    addSticker(sticker)
+                  }}
+                  aria-label={`Add this patch to the ${item}`}
+                  className="grid aspect-square cursor-grab place-items-center rounded-xl p-1.5 transition-colors hover:bg-sage-light/70 active:cursor-grabbing"
+                >
+                  <img
+                    src={sticker.src}
+                    alt=""
+                    draggable={false}
+                    loading="lazy"
+                    className="pointer-events-none max-h-full max-w-full object-contain"
+                  />
+                </button>
+              ))}
+            </div>
           ))}
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2.5">
+        <div className="designer-actions mt-4 flex flex-wrap gap-2.5">
           <button
             type="button"
             onClick={surprise}
@@ -387,6 +427,19 @@ export default function PouchDesigner() {
           >
             Start over
           </button>
+          {pages > 1 && (
+            <button
+              type="button"
+              className="ml-auto font-bold lg:hidden"
+              aria-label={`Show patch page ${(page + 1) % pages + 1} of ${pages}`}
+              onClick={() => {
+                const el = trayRef.current!
+                el.scrollLeft = ((page + 1) % pages) * el.clientWidth
+              }}
+            >
+              {page + 1} / {pages} {page === pages - 1 ? '←' : '→'}
+            </button>
+          )}
         </div>
       </div>
 

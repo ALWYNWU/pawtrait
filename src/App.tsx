@@ -8,7 +8,19 @@ export default function App() {
   useLayoutEffect(() => {
     // Links from other pages need their targets after React renders the home page.
     const id = window.location.hash.slice(1)
-    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+    const target = document.getElementById(id)
+    if (!target) return
+    const align = () => target.scrollIntoView({ behavior: 'instant' })
+    align()
+    // Give the header observer one frame to measure the banner after the fonts load.
+    const initialTop = target.getBoundingClientRect().top
+    let active = true
+    const realign = () => {
+      if (!active || window.location.hash.slice(1) !== id) return
+      if (Math.abs(target.getBoundingClientRect().top - initialTop) < 64) align()
+    }
+    document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(realign)))
+    return () => { active = false }
   }, [])
 
   return (
